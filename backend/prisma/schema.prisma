@@ -1,0 +1,310 @@
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+
+// ========================================================
+// CUSTOMERS
+// =========================================================
+model Customer {
+  id            String  @id @default(dbgenerated("gen_random_uuid()"))
+  first_name    String?
+  last_name     String?
+  email         String  @unique
+  phone_number  String  @unique
+  password_hash String?
+  is_registered Boolean @default(false)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  addresses CustomerAddress[]
+  carts     Cart?
+  wishlists Wishlist?
+  orders    Order[]
+}
+
+// =========================================================
+// PRODUCT CATEGORIES
+// =========================================================
+model Category {
+  id          String  @id @default(dbgenerated("gen_random_uuid()"))
+  name        String  @unique
+  description String?
+
+  created_at DateTime @default(now())
+
+  products Product[]
+}
+
+// =========================================================
+// PRODUCTS
+// =========================================================
+model Product {
+  id          String   @id @default(dbgenerated("gen_random_uuid()"))
+  category_id String
+  category    Category @relation(fields: [category_id], references: [id])
+
+  name        String
+  description String?
+
+  base_price Decimal
+
+  is_active Boolean @default(true)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  variants       ProductVariant[]
+  images         ProductImage[]
+  order_items    OrderItem[]
+  wishlist_items WishlistItem[]
+}
+
+// =========================================================
+// PRODUCT VARIANTS
+// =========================================================
+model ProductVariant {
+  id         String  @id @default(dbgenerated("gen_random_uuid()"))
+  product_id String
+  product    Product @relation(fields: [product_id], references: [id])
+
+  size  String?
+  color String?
+
+  stock_quantity Int @default(0)
+
+  price Decimal?
+
+  sku String @unique
+
+  is_active Boolean @default(true)
+
+  created_at DateTime @default(now())
+
+  cart_items  CartItem[]
+  order_items OrderItem[]
+}
+
+// =========================================================
+// PRODUCT IMAGES
+// =========================================================
+model ProductImage {
+  id         String  @id @default(dbgenerated("gen_random_uuid()"))
+  product_id String
+  product    Product @relation(fields: [product_id], references: [id])
+
+  image_url String
+
+  is_primary Boolean @default(false)
+
+  created_at DateTime @default(now())
+}
+
+// =========================================================
+// CUSTOMER ADDRESSES
+// =========================================================
+model CustomerAddress {
+  id          String   @id @default(dbgenerated("gen_random_uuid()"))
+  customer_id String
+  customer    Customer @relation(fields: [customer_id], references: [id])
+
+  city           String
+  area           String?
+  street_address String
+
+  building_number  String?
+  apartment_number String?
+
+  notes String?
+
+  is_default Boolean @default(false)
+
+  created_at DateTime @default(now())
+}
+
+// =========================================================
+// CARTS
+// =========================================================
+model Cart {
+  id          String   @id @default(dbgenerated("gen_random_uuid()"))
+  customer_id String   @unique
+  customer    Customer @relation(fields: [customer_id], references: [id])
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  items CartItem[]
+}
+
+// =========================================================
+// CART ITEMS
+// =========================================================
+model CartItem {
+  id      String @id @default(dbgenerated("gen_random_uuid()"))
+  cart_id String
+  cart    Cart   @relation(fields: [cart_id], references: [id])
+
+  product_variant_id String
+  product_variant    ProductVariant @relation(fields: [product_variant_id], references: [id])
+
+  quantity Int
+
+  created_at DateTime @default(now())
+}
+
+// =========================================================
+// WISHLISTS
+// =========================================================
+model Wishlist {
+  id          String   @id @default(dbgenerated("gen_random_uuid()"))
+  customer_id String   @unique
+  customer    Customer @relation(fields: [customer_id], references: [id])
+
+  created_at DateTime @default(now())
+
+  items WishlistItem[]
+}
+
+// =========================================================
+// WISHLIST ITEMS
+// =========================================================
+model WishlistItem {
+  id          String   @id @default(dbgenerated("gen_random_uuid()"))
+  wishlist_id String
+  wishlist    Wishlist @relation(fields: [wishlist_id], references: [id])
+
+  product_id String
+  product    Product @relation(fields: [product_id], references: [id])
+
+  created_at DateTime @default(now())
+
+  @@unique([wishlist_id, product_id])
+}
+
+// =========================================================
+// ORDERS
+// =========================================================
+model Order {
+  id          String    @id @default(dbgenerated("gen_random_uuid()"))
+  customer_id String?
+  customer    Customer? @relation(fields: [customer_id], references: [id])
+
+  order_number String @unique
+
+  status String @default("pending")
+
+  total_amount Decimal
+
+  // Snapshot customer data
+  customer_first_name String?
+  customer_last_name  String?
+  customer_email      String?
+  customer_phone      String?
+
+  // Snapshot shipping address
+  city             String?
+  area             String?
+  street_address   String?
+  building_number  String?
+  apartment_number String?
+
+  notes String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now())
+
+  items          OrderItem[]
+  payments       Payment[]
+  status_history OrderStatusHistory[]
+}
+
+// =========================================================
+// ORDER ITEMS
+// =========================================================
+model OrderItem {
+  id       String @id @default(dbgenerated("gen_random_uuid()"))
+  order_id String
+  order    Order  @relation(fields: [order_id], references: [id])
+
+  product_id String?
+  product    Product? @relation(fields: [product_id], references: [id])
+
+  product_variant_id String?
+  product_variant    ProductVariant? @relation(fields: [product_variant_id], references: [id])
+
+  quantity Int
+
+  // Snapshot fields
+  product_name  String
+  variant_size  String?
+  variant_color String?
+
+  unit_price  Decimal
+  total_price Decimal
+
+  created_at DateTime @default(now())
+}
+
+// =========================================================
+// PAYMENTS
+// =========================================================
+model Payment {
+  id       String @id @default(dbgenerated("gen_random_uuid()"))
+  order_id String
+  order    Order  @relation(fields: [order_id], references: [id])
+
+  payment_method String
+  payment_status String @default("pending")
+
+  amount Decimal
+
+  transaction_reference String?
+
+  paid_at DateTime?
+
+  created_at DateTime @default(now())
+}
+
+// =========================================================
+// ORDER STATUS HISTORY
+// =========================================================
+model OrderStatusHistory {
+  id       String @id @default(dbgenerated("gen_random_uuid()"))
+  order_id String
+  order    Order  @relation(fields: [order_id], references: [id])
+
+  old_status String?
+  new_status String
+
+  changed_at DateTime @default(now())
+}
+
+//
+// INDEXES
+//
+
+// No need to explicitly create indexes in Prisma - it will automatically create indexes for:
+// - Relations
+// - Unique constraints
+// - ID fields
+
+//
+// FUTURE FEATURES
+//
+// Possible future modules:
+// - reviews
+// - coupons
+// - discount_campaigns
+// - inventory_logs
+// - shipment_tracking
+// - admin_users
+// - notifications
+// - analytics_events
