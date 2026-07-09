@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { prismaClient } from '../../database/prisma.service';
+import { PrismaService } from '../../database/prisma.service';
 import { BaseService } from './base.service';
 import { ProductRepository, PrismaProductRepository } from '../repositories/product.repository';
 
@@ -13,9 +13,10 @@ export type ProductServiceType = BaseService<
 @Injectable()
 export class ProductService implements ProductServiceType {
   private readonly productRepository: ProductRepository;
+  private readonly prisma = new PrismaService();
   
   constructor() {
-    this.productRepository = new PrismaProductRepository(prismaClient);
+    this.productRepository = new PrismaProductRepository(this.prisma);
   }
 
   async create(data: Prisma.ProductCreateInput) {

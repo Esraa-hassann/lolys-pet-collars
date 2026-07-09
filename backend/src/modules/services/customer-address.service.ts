@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { prismaClient } from '../../database/prisma.service';
+import { PrismaService } from '../../database/prisma.service';
 import { BaseService } from './base.service';
 import { CustomerAddressRepository, PrismaCustomerAddressRepository } from '../repositories/customer-address.repository';
 
@@ -13,9 +13,10 @@ export type CustomerAddressServiceType = BaseService<
 @Injectable()
 export class CustomerAddressService implements CustomerAddressServiceType {
   private readonly customerAddressRepository: CustomerAddressRepository;
+  private readonly prisma = new PrismaService();
   
   constructor() {
-    this.customerAddressRepository = new PrismaCustomerAddressRepository(prismaClient);
+    this.customerAddressRepository = new PrismaCustomerAddressRepository(this.prisma);
   }
 
   async create(data: Prisma.CustomerAddressCreateInput) {

@@ -1,18 +1,11 @@
 import { Module, OnModuleInit } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
-import { prismaClient } from './prisma.service';
+import { PrismaService } from './prisma.service';
 
-export const prismaProvider = {
-  provide: PrismaClient,
-  useValue: prismaClient,
-};
 
 @Module({
-  providers: [prismaProvider],
-  exports: [prismaProvider],
+  providers: [PrismaService],
+  exports: [PrismaService],
 })
-export class PrismaModule implements OnModuleInit {
-  async onModuleInit() {
-    await prismaClient.$connect();
-  }
+export class PrismaModule{
 }

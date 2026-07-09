@@ -1,4 +1,3 @@
-
 export interface BaseRepository<TCreateInput, TUpdateInput, TOutput> {
   create(data: TCreateInput): Promise<TOutput>;
   findAll(): Promise<TOutput[]>;

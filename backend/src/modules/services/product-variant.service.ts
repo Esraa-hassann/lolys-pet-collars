@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { prismaClient } from '../../database/prisma.service';
+import { PrismaService } from '../../database/prisma.service';
 import { BaseService } from './base.service';
 import { ProductVariantRepository, PrismaProductVariantRepository } from '../repositories/product-variant.repository';
 
@@ -13,9 +13,10 @@ export type ProductVariantServiceType = BaseService<
 @Injectable()
 export class ProductVariantService implements ProductVariantServiceType {
   private readonly productVariantRepository: ProductVariantRepository;
+  private readonly prisma = new PrismaService();
   
   constructor() {
-    this.productVariantRepository = new PrismaProductVariantRepository(prismaClient);
+    this.productVariantRepository = new PrismaProductVariantRepository(this.prisma);
   }
 
   async create(data: Prisma.ProductVariantCreateInput) {

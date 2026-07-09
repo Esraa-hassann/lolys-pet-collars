@@ -15,7 +15,7 @@ import { ProductVariantController } from './modules/controllers/product-variant.
 import { ProductController } from './modules/controllers/product.controller';
 import { WishlistItemController } from './modules/controllers/wishlist-item.controller';
 import { WishlistController } from './modules/controllers/wishlist.controller';
-
+import { HealthController } from './modules/controllers/health.controller';
 // Services
 import { CartService } from './modules/services/cart.service';
 import { CategoryService } from './modules/services/category.service';
@@ -30,6 +30,7 @@ import { ProductVariantService } from './modules/services/product-variant.servic
 import { ProductService } from './modules/services/product.service';
 import { WishlistItemService } from './modules/services/wishlist-item.service';
 import { WishlistService } from './modules/services/wishlist.service';
+import { HealthService } from './modules/services/health.service';
 
 @Module({
   imports: [PrismaModule],
@@ -47,6 +48,7 @@ import { WishlistService } from './modules/services/wishlist.service';
     ProductController,
     WishlistItemController,
     WishlistController,
+    HealthController,
   ],
   providers: [
     CartService,
@@ -62,6 +64,7 @@ import { WishlistService } from './modules/services/wishlist.service';
     ProductService,
     WishlistItemService,
     WishlistService,
+    HealthService,
   ],
 })
 export class AppModule {}

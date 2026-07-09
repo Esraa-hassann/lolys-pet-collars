@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { prismaClient } from '../../database/prisma.service';
+import { PrismaService } from '../../database/prisma.service';
 import { BaseService } from './base.service';
 import { WishlistItemRepository, PrismaWishlistItemRepository } from '../repositories/wishlist-item.repository';
 
@@ -13,11 +13,11 @@ export type WishlistItemServiceType = BaseService<
 @Injectable()
 export class WishlistItemService implements WishlistItemServiceType {
   private readonly wishlistItemRepository: WishlistItemRepository;
+  private readonly prisma = new PrismaService();
   
   constructor() {
-    this.wishlistItemRepository = new PrismaWishlistItemRepository(prismaClient);
+    this.wishlistItemRepository = new PrismaWishlistItemRepository(this.prisma);
   }
-
   async create(data: Prisma.WishlistItemCreateInput) {
     return this.wishlistItemRepository.create(data);
   }

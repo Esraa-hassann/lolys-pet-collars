@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { prismaClient } from '../../database/prisma.service';
+import { PrismaService } from '../../database/prisma.service';
 import { BaseService } from './base.service';
 import { OrderStatusHistoryRepository, PrismaOrderStatusHistoryRepository } from '../repositories/order-status-history.repository';
 
@@ -13,9 +13,10 @@ export type OrderStatusHistoryServiceType = BaseService<
 @Injectable()
 export class OrderStatusHistoryService implements OrderStatusHistoryServiceType {
   private readonly orderStatusHistoryRepository: OrderStatusHistoryRepository;
+  private readonly prisma = new PrismaService();
   
   constructor() {
-    this.orderStatusHistoryRepository = new PrismaOrderStatusHistoryRepository(prismaClient);
+    this.orderStatusHistoryRepository = new PrismaOrderStatusHistoryRepository(this.prisma);
   }
 
   async create(data: Prisma.OrderStatusHistoryCreateInput) {

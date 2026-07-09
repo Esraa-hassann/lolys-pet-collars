@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { prismaClient } from '../../database/prisma.service';
+import { PrismaService} from '../../database/prisma.service';
 import { BaseService } from './base.service';
 import { OrderRepository, PrismaOrderRepository } from '../repositories/order.repository';
 
@@ -13,9 +13,10 @@ export type OrderServiceType = BaseService<
 @Injectable()
 export class OrderService implements OrderServiceType {
   private readonly orderRepository: OrderRepository;
+  private readonly prisma = new PrismaService();
   
   constructor() {
-    this.orderRepository = new PrismaOrderRepository(prismaClient);
+    this.orderRepository = new PrismaOrderRepository(this.prisma);
   }
 
   async create(data: Prisma.OrderCreateInput) {
